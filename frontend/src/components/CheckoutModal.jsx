@@ -339,7 +339,7 @@ export const CheckoutModal = ({ isOpen, onClose, onPaymentComplete }) => {
         </div>
 
         {/* Steps Nav */}
-        <div style={{ padding: '1rem 2rem 0 2rem' }}>
+        <div className="checkout-steps-wrap">
           <div className="checkout-steps">
             <button
               type="button"
@@ -363,7 +363,7 @@ export const CheckoutModal = ({ isOpen, onClose, onPaymentComplete }) => {
         </div>
 
         {errorMsg && (
-          <div style={{ margin: '0 2rem', padding: '0.8rem 1rem', background: '#ffebee', color: 'var(--danger)', borderRadius: '0.8rem', fontWeight: 600 }}>
+          <div className="checkout-error-banner">
             <i className="fa-solid fa-circle-exclamation"></i> &nbsp; {errorMsg}
           </div>
         )}
@@ -663,7 +663,7 @@ export const CheckoutModal = ({ isOpen, onClose, onPaymentComplete }) => {
                   </div>
                 )}
 
-                <div style={{ display: 'flex', gap: '1rem', marginTop: '1.5rem' }}>
+                <div className="checkout-actions-row">
                   <button
                     type="button"
                     className="btn btn-secondary"

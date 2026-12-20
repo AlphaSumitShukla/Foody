@@ -42,7 +42,7 @@ export const Reviews = () => {
 
   return (
     <section id="about">
-      <div className="wrapper p-top flex gap-2" style={{ alignItems: 'center' }}>
+      <div className="wrapper p-top flex gap-2 reviews-layout" style={{ alignItems: 'center' }}>
         <div className="image-container">
           <img src="/images/delivery-boy-with-phone.png" alt="Customer reviews delivery" />
         </div>
@@ -51,9 +51,9 @@ export const Reviews = () => {
           <h5>Our reviews</h5>
           <h2>What they say?</h2>
 
-          <div className="review-card-wrapper" style={{ marginTop: '2.5rem' }}>
+          <div className="review-card-wrapper">
             <div>
-              <div className="flex gap-2">
+              <div className="flex gap-2 review-author-row">
                 <div className="profile">
                   <img src={current.avatar} alt={current.name} />
                 </div>
@@ -71,7 +71,7 @@ export const Reviews = () => {
                 </div>
               </div>
 
-              <p className="para" style={{ fontStyle: 'italic', marginTop: '1.5rem', color: '#424242' }}>
+              <p className="para review-quote">
                 {current.comment}
               </p>
             </div>

@@ -82,7 +82,7 @@ export const OrderHistoryModal = () => {
 
   return (
     <div className="modal-backdrop" onClick={(e) => e.target.classList.contains('modal-backdrop') && closeOrdersModal()}>
-      <div className="checkout-modal-card" style={{ maxWidth: '850px' }}>
+      <div className="checkout-modal-card orders-modal-card">
         {/* Header */}
         <div className="checkout-header">
           <h3>
@@ -95,7 +95,7 @@ export const OrderHistoryModal = () => {
         </div>
 
         {/* Tab Selection */}
-        <div style={{ padding: '1rem 2rem 0 2rem', display: 'flex', gap: '1rem', borderBottom: '2px solid #eee' }}>
+        <div className="orders-tabs-bar">
           <button
             type="button"
             className={`step-tab ${activeTab === 'tracking' ? 'active' : ''}`}
@@ -113,7 +113,7 @@ export const OrderHistoryModal = () => {
         </div>
 
         {/* Modal Body */}
-        <div style={{ padding: '1.5rem 2rem', overflowY: 'auto', flex: 1 }}>
+        <div className="orders-modal-body">
           {orders.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '3.5rem 1rem', color: '#757575' }}>
               <i className="fa-solid fa-box-open" style={{ fontSize: '3.5rem', color: 'var(--gold-finger)', marginBottom: '1rem' }}></i>
@@ -137,11 +137,10 @@ export const OrderHistoryModal = () => {
             <div>
               {/* Order selector dropdown if multiple orders exist */}
               {orders.length > 1 && (
-                <div style={{ marginBottom: '1.2rem', display: 'flex', alignItems: 'center', gap: '0.8rem' }}>
+                <div className="orders-selector-row">
                   <label style={{ fontWeight: 600, fontSize: '0.95rem' }}>Select Order:</label>
                   <select
-                    className="form-input"
-                    style={{ height: '38px', width: 'auto', flex: 1 }}
+                    className="form-input orders-selector-select"
                     value={currentOrder?.id}
                     onChange={(e) => {
                       const selected = orders.find(o => o.id === e.target.value);
@@ -158,18 +157,7 @@ export const OrderHistoryModal = () => {
               )}
 
               {/* ETA Highlight Card */}
-              <div style={{
-                background: eta.statusStep === 4 ? '#e8f5e9' : 'var(--hint-yellow)',
-                border: `2px solid ${eta.statusStep === 4 ? 'var(--success)' : 'var(--gold-finger)'}`,
-                borderRadius: '1.5rem',
-                padding: '1.5rem',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                flexWrap: 'wrap',
-                gap: '1rem',
-                marginBottom: '1.5rem'
-              }}>
+              <div className={`orders-eta-card ${eta.statusStep === 4 ? 'delivered' : ''}`}>
                 <div>
                   <span style={{
                     display: 'inline-block',
@@ -191,7 +179,7 @@ export const OrderHistoryModal = () => {
                   </p>
                 </div>
 
-                <div style={{ textAlign: 'right' }}>
+                <div className="orders-eta-meta">
                   <div style={{ fontSize: '0.85rem', color: '#666' }}>Order ID:</div>
                   <strong style={{ fontSize: '1.05rem', color: 'var(--lead)' }}>{currentOrder?.id}</strong>
                   <div style={{ fontSize: '0.85rem', color: '#666', marginTop: '0.2rem' }}>
@@ -201,13 +189,7 @@ export const OrderHistoryModal = () => {
               </div>
 
               {/* Stepper Progress Bar */}
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(4, 1fr)',
-                gap: '0.5rem',
-                marginBottom: '2rem',
-                textAlign: 'center'
-              }}>
+              <div className="orders-stepper">
                 {[
                   { step: 1, title: 'Confirmed', icon: 'fa-check' },
                   { step: 2, title: 'Preparing', icon: 'fa-fire-burner' },
@@ -219,28 +201,34 @@ export const OrderHistoryModal = () => {
 
                   return (
                     <div key={s.step} style={{ position: 'relative' }}>
-                      <div style={{
-                        width: '42px',
-                        height: '42px',
-                        borderRadius: '50%',
-                        margin: '0 auto 0.5rem auto',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        background: isDone ? 'var(--gold-finger)' : '#e0e0e0',
-                        color: isDone ? 'var(--lead)' : '#757575',
-                        fontWeight: 800,
-                        fontSize: '1rem',
-                        boxShadow: isCurrent ? '0 0 0 6px rgba(242, 189, 18, 0.3)' : 'none',
-                        transition: 'all 0.3s ease'
-                      }}>
+                      <div
+                        className="orders-step-circle"
+                        style={{
+                          width: '42px',
+                          height: '42px',
+                          borderRadius: '50%',
+                          margin: '0 auto 0.5rem auto',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          background: isDone ? 'var(--gold-finger)' : '#e0e0e0',
+                          color: isDone ? 'var(--lead)' : '#757575',
+                          fontWeight: 800,
+                          fontSize: '1rem',
+                          boxShadow: isCurrent ? '0 0 0 6px rgba(242, 189, 18, 0.3)' : 'none',
+                          transition: 'all 0.3s ease'
+                        }}
+                      >
                         <i className={`fa-solid ${s.icon}`}></i>
                       </div>
-                      <span style={{
-                        fontSize: '0.85rem',
-                        fontWeight: isCurrent ? 800 : 600,
-                        color: isDone ? 'var(--lead)' : '#9e9e9e'
-                      }}>
+                      <span
+                        className="orders-step-label"
+                        style={{
+                          fontSize: '0.85rem',
+                          fontWeight: isCurrent ? 800 : 600,
+                          color: isDone ? 'var(--lead)' : '#9e9e9e'
+                        }}
+                      >
                         {s.title}
                       </span>
                     </div>
@@ -249,7 +237,7 @@ export const OrderHistoryModal = () => {
               </div>
 
               {/* Delivery Details & Items Breakdown */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem' }}>
+              <div className="orders-details-grid">
                 {/* Items Ordered */}
                 <div style={{ background: '#fafafa', padding: '1.2rem', borderRadius: '1.2rem', border: '1px solid #e0e0e0' }}>
                   <h4 style={{ fontSize: '1.15rem', marginBottom: '0.8rem', borderBottom: '1px solid #ddd', paddingBottom: '0.4rem' }}>
@@ -321,22 +309,10 @@ export const OrderHistoryModal = () => {
                 return (
                   <div
                     key={order.id}
-                    style={{
-                      background: '#fff',
-                      border: '1.5px solid #e0e0e0',
-                      borderRadius: '1.2rem',
-                      padding: '1.2rem',
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      flexWrap: 'wrap',
-                      gap: '1rem',
-                      transition: 'all 0.2s ease',
-                      boxShadow: '0 2px 8px rgba(0,0,0,0.04)'
-                    }}
+                    className="order-history-card"
                   >
-                    <div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.3rem' }}>
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.6rem', marginBottom: '0.3rem' }}>
                         <strong style={{ fontSize: '1.15rem' }}>{order.id}</strong>
                         <span style={{
                           fontSize: '0.75rem',
@@ -365,14 +341,13 @@ export const OrderHistoryModal = () => {
                       </div>
                     </div>
 
-                    <div style={{ textAlign: 'right' }}>
+                    <div className="order-history-actions">
                       <div style={{ fontSize: '1.3rem', fontWeight: 800, color: 'var(--lead)' }}>
                         ${(order.pricing?.total || 0).toFixed(2)}
                       </div>
                       <button
                         type="button"
-                        className="btn"
-                        style={{ padding: '0.5rem 1rem', fontSize: '0.9rem', marginTop: '0.4rem' }}
+                        className="btn order-history-track-btn"
                         onClick={() => {
                           setSelectedTrackingOrder(order);
                           setActiveTab('tracking');

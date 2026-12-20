@@ -17,8 +17,8 @@ export const Hero = () => {
             Enjoy Your Delicious <span>Food</span>
           </h1>
           <p className="para">
-            We will fill your tummy with delicious
-            <br />
+            We will fill your tummy with delicious{' '}
+            <br className="mobile-break-hide" />
             food with fast delivery.
           </p>
           <div className="flex gap-2">

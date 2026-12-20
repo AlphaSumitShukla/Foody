@@ -17,15 +17,15 @@ export const Footer = () => {
   return (
     <footer id="contact">
       <div className="footer-container">
-        <div className="flex wrapper gap-4">
+        <div className="flex wrapper gap-4 footer-grid-row">
           {/* Brand Info */}
           <div className="footer-wrapper">
             <a href="#home" className="logo" onClick={scrollToTop}>
               Foody.
             </a>
             <p className="mt-one-half">
-              We will fill your tummy with delicious
-              <br />
+              We will fill your tummy with delicious{' '}
+              <br className="mobile-break-hide" />
               food with fast delivery.
             </p>
             <div className="flex gap-2 mt-one-half">
@@ -121,7 +121,7 @@ export const Footer = () => {
           </ul>
         </div>
 
-        <div style={{ textAlign: 'center', marginTop: '3.5rem', borderTop: '1px solid rgba(0,0,0,0.06)', paddingTop: '1.5rem', color: '#757575', fontSize: '0.95rem' }}>
+        <div className="footer-bottom-bar">
           &copy; {new Date().getFullYear()} Foody Food Delivery Inc. All rights reserved.
         </div>
       </div>

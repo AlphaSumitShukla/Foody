@@ -16,8 +16,8 @@ export const AppBanner = () => {
               <span>Order Your Foods</span>
             </h2>
             <p className="para">
-              Discover food wherever and whenever
-              <br />
+              Discover food wherever and whenever{' '}
+              <br className="mobile-break-hide" />
               and get your food delivery quickly.
             </p>
             <div className="flex gap-2">

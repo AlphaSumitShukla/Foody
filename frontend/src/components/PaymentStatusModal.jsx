@@ -40,7 +40,7 @@ export const PaymentStatusModal = ({ paymentResult, onClose, onRetry, onTrackOrd
         {/* Heading & Subtitle */}
         {isSuccess && (
           <>
-            <h2 style={{ fontSize: '2.2rem', color: 'var(--lead)' }}>Order Confirmed!</h2>
+            <h2 className="status-modal-title" style={{ color: 'var(--lead)' }}>Order Confirmed!</h2>
             <p style={{ marginTop: '0.5rem', color: '#616161' }}>
               Your order is placed successfully! You can track its live delivery status below.
             </p>
@@ -49,7 +49,7 @@ export const PaymentStatusModal = ({ paymentResult, onClose, onRetry, onTrackOrd
 
         {isFailed && (
           <>
-            <h2 style={{ fontSize: '2.2rem', color: 'var(--danger)' }}>Payment Failed</h2>
+            <h2 className="status-modal-title" style={{ color: 'var(--danger)' }}>Payment Failed</h2>
             <p style={{ marginTop: '0.5rem', color: '#616161' }}>
               {paymentResult.reason || 'We could not complete your payment transaction. Please verify your details or try another payment method.'}
             </p>
@@ -58,7 +58,7 @@ export const PaymentStatusModal = ({ paymentResult, onClose, onRetry, onTrackOrd
 
         {isPending && (
           <>
-            <h2 style={{ fontSize: '2.2rem', color: 'var(--lead)' }}>Payment Processing</h2>
+            <h2 className="status-modal-title" style={{ color: 'var(--lead)' }}>Payment Processing</h2>
             <p style={{ marginTop: '0.5rem', color: '#616161' }}>
               Awaiting confirmation from your bank/UPI provider. Please do not refresh.
             </p>
@@ -99,7 +99,7 @@ export const PaymentStatusModal = ({ paymentResult, onClose, onRetry, onTrackOrd
         )}
 
         {/* Action Buttons */}
-        <div style={{ display: 'flex', gap: '0.8rem', marginTop: '1.8rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+        <div className="status-actions-row">
           {isSuccess && (
             <>
               {onTrackOrder && paymentResult.order && (
