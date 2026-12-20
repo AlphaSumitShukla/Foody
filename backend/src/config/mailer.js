@@ -2,6 +2,27 @@ const nodemailer = require('nodemailer');
 const { google } = require('googleapis');
 
 const WEBSITE_NAME = process.env.WEBSITE_NAME || 'Foody';
+const PRODUCTION_CLIENT_URL = 'https://foody-45np.vercel.app';
+const LOCAL_CLIENT_URL = 'http://localhost:5173';
+
+function getEmailClientUrl() {
+  const raw = (process.env.CLIENT_URL || '').trim();
+  const candidates = raw
+    .split(',')
+    .map((u) => u.trim().replace(/\/+$/, ''))
+    .filter((u) => /^https?:\/\//i.test(u));
+
+  const isProd = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
+
+  if (isProd) {
+    const nonLocalProd = candidates.find(
+      (u) => !/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(u)
+    );
+    return nonLocalProd || PRODUCTION_CLIENT_URL;
+  }
+
+  return candidates[0] || LOCAL_CLIENT_URL;
+}
 
 function getEmailCredentials() {
   return {
@@ -90,6 +111,7 @@ function getMailerConfigStatus() {
 
 module.exports = {
   WEBSITE_NAME,
+  getEmailClientUrl,
   getEmailCredentials,
   isEmailConfigured,
   createTransporter,

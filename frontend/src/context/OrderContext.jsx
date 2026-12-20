@@ -36,6 +36,19 @@ export const OrderProvider = ({ children }) => {
     localStorage.setItem(currentKey, JSON.stringify(orders));
   }, [orders, user]);
 
+  // Hydrate latest orders from backend on initial mount if user is already signed in
+  useEffect(() => {
+    if (!user) return;
+    api.getUserOrders(user.id || user.email || user.name).then(serverOrders => {
+      if (serverOrders && serverOrders.length > 0) {
+        setOrders(prev => {
+          const seen = new Set(serverOrders.map(o => o.id));
+          return [...serverOrders, ...prev.filter(o => !seen.has(o.id))];
+        });
+      }
+    });
+  }, []);
+
   // Handle user login and logout transitions
   useEffect(() => {
     const prevUser = prevUserRef.current;

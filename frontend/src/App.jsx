@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useScrollSpy } from './hooks/useScrollSpy';
 import { useCart } from './context/CartContext';
 import { useAuth } from './context/AuthContext';
@@ -20,11 +20,41 @@ import { OrderHistoryModal } from './components/OrderHistoryModal';
 export const App = () => {
   const activeSection = useScrollSpy(['home', 'services', 'menu', 'about', 'contact']);
   const { toastMessage, clearCart } = useCart();
-  const { authNotification } = useAuth();
+  const { user, authNotification, openAuthModal, showAuthToast } = useAuth();
   const { addOrder, openOrdersModal } = useOrders();
 
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [paymentResult, setPaymentResult] = useState(null);
+  const pendingOpenOrdersRef = useRef(false);
+
+  // Open My Orders modal when navigating via email links (/#orders)
+  useEffect(() => {
+    const handleOrdersHash = () => {
+      if (window.location.hash === '#orders') {
+        // Consume the hash so subsequent logouts don't re-trigger the prompt
+        window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+        if (user) {
+          openOrdersModal();
+        } else {
+          pendingOpenOrdersRef.current = true;
+          openAuthModal();
+          showAuthToast('Please sign in to view your orders.');
+        }
+      }
+    };
+
+    handleOrdersHash();
+    window.addEventListener('hashchange', handleOrdersHash);
+    return () => window.removeEventListener('hashchange', handleOrdersHash);
+  }, [user]);
+
+  // If user signed in after arriving at #orders, open My Orders automatically
+  useEffect(() => {
+    if (user && pendingOpenOrdersRef.current) {
+      pendingOpenOrdersRef.current = false;
+      openOrdersModal();
+    }
+  }, [user]);
 
   const handleOpenCheckout = () => {
     setIsCheckoutOpen(true);

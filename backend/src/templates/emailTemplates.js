@@ -1,4 +1,4 @@
-const { WEBSITE_NAME } = require('../config/mailer');
+const { WEBSITE_NAME, getEmailClientUrl } = require('../config/mailer');
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -110,7 +110,7 @@ function wrapEmailLayout({ websiteName = WEBSITE_NAME, preheader = '', headerBad
 function buildWelcomeEmail({ userName, userEmail, websiteName = WEBSITE_NAME }) {
   const safeName = escapeHtml(userName || 'Food Lover');
   const safeSite = escapeHtml(websiteName);
-  const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+  const clientUrl = getEmailClientUrl();
 
   const subject = `Welcome to ${websiteName} – We're Happy to Have You!`;
 
@@ -202,7 +202,8 @@ function buildOrderConfirmationEmail({ userName, order, websiteName = WEBSITE_NA
     order?.customer?.pincode
   ].filter(Boolean);
   const deliveryAddress = addressParts.join(', ') || 'Address on file';
-  const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+  const clientUrl = getEmailClientUrl();
+  const trackOrderUrl = `${clientUrl}/#orders`;
 
   const subject = 'Your Order Has Been Confirmed! 🍽️';
 
@@ -315,7 +316,7 @@ ${websiteName} Team`;
     </p>
 
     <div style="text-align:center;margin:22px 0;">
-      <a href="${escapeHtml(clientUrl)}" style="display:inline-block;padding:12px 26px;background-color:#F2BD12;color:#212121;text-decoration:none;font-size:14px;font-weight:700;border-radius:12px;">
+      <a href="${escapeHtml(trackOrderUrl)}" style="display:inline-block;padding:12px 26px;background-color:#F2BD12;color:#212121;text-decoration:none;font-size:14px;font-weight:700;border-radius:12px;">
         Track Your Order
       </a>
     </div>
@@ -354,7 +355,7 @@ function buildOrderDeliveredEmail({ userName, order, websiteName = WEBSITE_NAME 
   const items = Array.isArray(order?.items) ? order.items : [];
   const productNames = items.map(item => `${item.name} (x${item.quantity})`).join(', ') || 'Selected Menu Items';
   const formattedTotal = formatCurrency(order?.pricing?.total || 0);
-  const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+  const clientUrl = getEmailClientUrl();
 
   const subject = 'Your Order Has Been Delivered! ❤️ Thank You for Choosing Us!';
 
