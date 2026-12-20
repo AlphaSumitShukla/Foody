@@ -2,6 +2,8 @@
 
 Foody is a full-stack food ordering and delivery web application built with **React**, **Vite**, **Node.js**, **Express**, and **MongoDB**. It features an interactive menu across Indian and fast-food categories, category filtering and search, a persistent shopping cart, multi-method checkout, live order tracking, and automated email notifications.
 
+**Live Website:** [https://foody-45np.vercel.app/](https://foody-45np.vercel.app/)
+
 ---
 
 ## Features
