@@ -64,7 +64,15 @@ app.use(requestLogger);
 // Serve images statically (from root workspace images directory)
 app.use('/images', express.static(path.join(__dirname, '../../images')));
 
-// API Health Check
+// Root & API Health Check
+app.get('/', (req, res) => {
+  res.json({
+    status: 'OK',
+    message: 'Foody Backend API is up and running!',
+    health: '/api/health'
+  });
+});
+
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'OK',
