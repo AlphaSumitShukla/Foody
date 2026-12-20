@@ -10,6 +10,10 @@ function resolveApiBaseUrl() {
   if (/^https?:\/\//i.test(raw)) {
     try {
       const parsed = new URL(raw);
+      // Avoid Vercel deployment-specific preview URLs that enforce SSO HTML login walls
+      if (/^foody-[a-z0-9-]+-[a-z0-9]{7,}-[a-z0-9-]+\.vercel\.app$/i.test(parsed.hostname)) {
+        return '/api';
+      }
       if (!parsed.pathname || parsed.pathname === '/') {
         return `${raw}/api`;
       }
