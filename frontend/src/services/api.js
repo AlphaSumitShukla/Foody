@@ -3,7 +3,25 @@
  * Handles communication with the Node.js / Express backend
  */
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
+function resolveApiBaseUrl() {
+  const raw = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+  if (!raw) return '/api';
+
+  if (/^https?:\/\//i.test(raw)) {
+    try {
+      const parsed = new URL(raw);
+      if (!parsed.pathname || parsed.pathname === '/') {
+        return `${raw}/api`;
+      }
+    } catch {
+      // Keep raw value if URL parsing fails
+    }
+  }
+
+  return raw;
+}
+
+const API_BASE_URL = resolveApiBaseUrl();
 
 // Initial fallback products if backend is not started
 const fallbackProducts = [
@@ -88,10 +106,35 @@ async function apiRequest(endpoint, options = {}) {
 
   try {
     const res = await fetch(url, { ...options, headers });
-    const data = await res.json();
-    if (!res.ok) {
-      throw new Error(data.message || 'API request failed');
+    const rawText = await res.text();
+    const contentType = res.headers.get('content-type') || '';
+
+    let data = null;
+    if (rawText) {
+      const trimmed = rawText.trim();
+      if (contentType.includes('application/json') || trimmed.startsWith('{') || trimmed.startsWith('[')) {
+        try {
+          data = JSON.parse(trimmed);
+        } catch {
+          data = null;
+        }
+      }
     }
+
+    if (!res.ok) {
+      const message =
+        data?.message ||
+        `Server returned HTTP ${res.status} for ${endpoint}. Please ensure the backend API is deployed and reachable.`;
+      const apiError = new Error(message);
+      apiError.status = res.status;
+      apiError.isNonJsonResponse = !data;
+      throw apiError;
+    }
+
+    if (data === null) {
+      throw new Error(`Invalid response format from ${endpoint} (expected JSON, received ${contentType || 'unknown'}).`);
+    }
+
     return data;
   } catch (error) {
     console.warn(`[API] Network or backend error on ${endpoint}:`, error.message);

@@ -1,4 +1,5 @@
-require('dotenv').config();
+const path = require('path');
+require('dotenv').config({ path: path.resolve(__dirname, '../../.env') });
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const db = require('./db');
@@ -7,6 +8,8 @@ const UserModel = require('../models/schemas/UserModel');
 
 let connected = false;
 let connectionError = null;
+let connectPromise = null;
+let hasSeeded = false;
 
 function isPlaceholderUri(uri) {
   if (!uri) return true;
@@ -62,6 +65,18 @@ async function seedDatabase() {
 }
 
 async function connectDB() {
+  if (isDbConnected()) {
+    if (!hasSeeded) {
+      await seedDatabase();
+      hasSeeded = true;
+    }
+    return true;
+  }
+
+  if (connectPromise) {
+    return connectPromise;
+  }
+
   const uri = process.env.MONGO_URI;
 
   if (!uri || isPlaceholderUri(uri)) {
@@ -70,21 +85,30 @@ async function connectDB() {
     return false;
   }
 
-  try {
-    await mongoose.connect(uri, {
-      serverSelectionTimeoutMS: 5000
-    });
-    connected = true;
-    connectionError = null;
-    console.log(`[MongoDB] Connected to database: ${mongoose.connection.name}`);
-    await seedDatabase();
-    return true;
-  } catch (err) {
-    connected = false;
-    connectionError = err.message;
-    console.error(`[MongoDB] Connection failed (${err.message}). Running with in-memory fallback store.`);
-    return false;
-  }
+  connectPromise = (async () => {
+    try {
+      await mongoose.connect(uri, {
+        serverSelectionTimeoutMS: 5000
+      });
+      connected = true;
+      connectionError = null;
+      console.log(`[MongoDB] Connected to database: ${mongoose.connection.name}`);
+      if (!hasSeeded) {
+        await seedDatabase();
+        hasSeeded = true;
+      }
+      return true;
+    } catch (err) {
+      connected = false;
+      connectionError = err.message;
+      console.error(`[MongoDB] Connection failed (${err.message}). Running with in-memory fallback store.`);
+      return false;
+    } finally {
+      connectPromise = null;
+    }
+  })();
+
+  return connectPromise;
 }
 
 mongoose.connection.on('disconnected', () => {
